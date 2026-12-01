@@ -1,0 +1,15 @@
+{
+  "app": "outputs/thor-uart-diagnostic/firmware/thor-uart-text-speed-app.bin",
+  "sha256": "d619c764d4d91656a2c905263ed7f4b062bbd4a189bef548dde939b5730143b1",
+  "flash_address": "0x10000",
+  "rx_only": [
+    33,
+    34
+  ],
+  "lora_active": false,
+  "rate": "received bytes per second over last sampling interval >=1000ms, separately per GPIO",
+  "text": "last four lines, 25 printable ASCII characters per line; CR ignored, LF new line; other bytes shown as ?",
+  "build": "SUCCESS",
+  "flashed": true,
+  "flash_hash_verified": true
+}

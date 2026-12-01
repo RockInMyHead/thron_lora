@@ -1,0 +1,11 @@
+.pio/
+__pycache__/
+*.log
+*.sqlite*
+*.bin
+*.exe
+*.pem
+*.key
+.env
+work/
+.DS_Store

@@ -1,0 +1,21 @@
+{
+  "protocol": 6,
+  "factory_sha256": {
+    "input-factory.bin": "fd1d501b0f6ec67ab890d9d177e3cd752d69a10c65d17eff6e5bc88b36040789",
+    "relay-factory.bin": "a22c9dc4e2bffdd481b1a32ef5e1932bf93d858542e8e6bfc66389329aeedfcc",
+    "concentrator_usb-factory.bin": "c76bee5f2320c24e6980b2512c997a928ecea95a1596b711dc4d52d774262be4",
+    "concentrator-factory.bin": "76e7b2570ddd91eae04d9c5d832ca185f6a9de730ed8c29222931dc08fb4b16e",
+    "input_uart115200-factory.bin": "0dc5d5148a50c1e99b39cf452741e3d04b2766f4dcd3ccda6cad78c6f58a5275",
+    "input_bench-factory.bin": "50a9842092862109ed0739a682a9f4d0398019ab82c4d0071239540fdd3b335f",
+    "input_bench_loss-factory.bin": "a8f133e7d090820034f54790971996c68e1bd06d53b96530c448dfc59a90e319"
+  },
+  "app_sha256": {
+    "input": "e3a982e25bf54ddfd21471ef62610ab8b1d70f819dae51a04a0f8a004dee3e76",
+    "input_bench": "95102be9f05c0eab2acd1158c22964b5165ac34a0e96db8689aeee4bd222bee3",
+    "relay": "ffff29d9d70a91a1d3111f79823b97a54852700002bfecba8309ad68a3c5a51e",
+    "concentrator": "e61bf9b5222577fd7ec4755a99946c216d74ce6c804712cc123acd8a594bcf7f",
+    "concentrator_usb": "9512a0593224abe861887bf9e50b19a8eda519af0c0430def9a5d0a0c299a683",
+    "input_uart115200": "0ff9e67e17137b5ee5806575e614262832c8bbcabbc8eae4207b07b0484e3e6c",
+    "input_bench_loss": "1b7ae99a7e49767221a0c560ef3ec2408227fe67112b9adcc853cb223488e66e"
+  }
+}

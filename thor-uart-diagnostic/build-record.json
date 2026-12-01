@@ -1,0 +1,15 @@
+{
+  "role": "temporary dual RX diagnostic",
+  "rx_gpio": [
+    33,
+    34
+  ],
+  "tx_gpio": [],
+  "uart_baud_initial": 115200,
+  "lora_active": false,
+  "app_sha256": "54874649874ab1d27eac80ad27433c96dd8a9f3f1438a8cdfb4ce7425136d86b",
+  "factory_sha256": {
+    "thor-uart-rx33-rx34-diagnostic-factory.bin": "548b576310ca0e0656bcb375519dd55e1d01eeb837b1889d9d3e962bd1a5ec08",
+    "restore-v6-rx34-tx33-uart115200-factory.bin": "94ab5d6b102f24e44358e938bf62c94c34c4848533280abe25de7ff3325b13d4"
+  }
+}

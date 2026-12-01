@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройка приёмника LAST</title>
+<style>
+body{font:16px system-ui;color:#172838;background:#edf2f6;margin:0;padding:24px}
+main{max-width:560px;margin:6vh auto;background:white;padding:28px;border-radius:16px}
+h1{margin-top:0}label{display:grid;gap:6px;margin:14px 0}
+input,button{font:inherit;padding:10px;border:1px solid #8797a4;border-radius:6px}
+button{background:#164f72;color:white;cursor:pointer}button:disabled{opacity:.5}
+#status{min-height:3em}fieldset{border:0;padding:0;margin:0}
+</style>
+<main>
+<h1>Настройка приёмника LAST</h1>
+<p>Подключите LAST по USB‑C и выберите последовательный порт.</p>
+<button id="connect">Подключить USB</button>
+<form id="settings">
+<fieldset id="fields" disabled>
+<label>IP приёмника<input name="local" required></label>
+<label>Маска подсети<input name="mask" required></label>
+<label>Шлюз<input name="gateway" required></label>
+<label>IP сервера WMS<input name="server" required></label>
+<label>Telnet-порт<input name="port" type="number" min="1" max="65535" required></label>
+<button>Сохранить</button>
+<button type="button" id="restart">Перезапустить LAST</button>
+</fieldset>
+</form>
+<p id="status" role="status">Откройте страницу в Chrome или Edge.</p>
+</main>
+<script>
+const connect = document.querySelector('#connect');
+const form = document.querySelector('#settings');
+const fields = document.querySelector('#fields');
+const status = document.querySelector('#status');
+const names = ['local', 'mask', 'gateway', 'server', 'port'];
+let port, reader, writer, pending;
+function command(message, pattern) {
+  if (pending) throw Error('Дождитесь ответа приёмника');
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pending = null;
+      reject(Error('LAST не отвечает, проверьте порт и версию прошивки'));
+    }, 3500);
+    pending = {pattern, finish(line, error) {
+      clearTimeout(timer);
+      pending = null;
+      error ? reject(error) : resolve(line);
+    }};
+    writer.write(new TextEncoder().encode(message + '\n'))
+      .catch(error => pending?.finish(null, error));
+  });
+}
+async function receive() {
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, {stream:true});
+      const lines = buffer.split('\n');
+      buffer = lines.pop().slice(-1024);
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (pending?.pattern.test(line)) pending.finish(line);
+      }
+    }
+  } catch (error) {
+    pending?.finish(null, error);
+  }
+  fields.disabled = true;
+  status.textContent = 'USB отключён, обновите страницу для нового подключения';
+}
+connect.onclick = async () => {
+  connect.disabled = true;
+  try {
+    if (!navigator.serial) throw Error('Нужен Chrome или Edge, откройте страницу через localhost');
+    if (!port) {
+      const selected = await navigator.serial.requestPort();
+      await selected.open({baudRate:115200});
+      port = selected;
+      reader = port.readable.getReader();
+      writer = port.writable.getWriter();
+      receive();
+      await new Promise(resolve => setTimeout(resolve, 1200));
+    }
+    const line = await command('NET GET', /^NET (?:\d{1,3}\.){3}\d{1,3} /);
+    line.split(' ').slice(1).forEach((value,i) => form.elements[names[i]].value = value);
+    fields.disabled = false;
+    status.textContent = 'Настройки прочитаны с LAST';
+  } catch (error) {
+    connect.disabled = false;
+    status.textContent = error.message;
+  }
+};
+form.onsubmit = async event => {
+  event.preventDefault();
+  try {
+    const values = names.map(name => form.elements[name].value.trim());
+    if (!values.slice(0,4).every(value => /^(\d{1,3}\.){3}\d{1,3}$/.test(value) &&
+        value.split('.').every(part => Number(part) <= 255))) throw Error('Проверьте IPv4-адреса');
+    const reply = await command('NET SET ' + values.join(' '), /^NET (SAVED|ERROR )/);
+    if (reply !== 'NET SAVED') throw Error('LAST отклонил настройки: ' + reply);
+    status.textContent = 'Сохранено, перезапустите LAST для применения';
+  } catch (error) {status.textContent = error.message;}
+};
+document.querySelector('#restart').onclick = async () => {
+  try {
+    await command('NET REBOOT', /^NET REBOOTING$/);
+    status.textContent = 'LAST перезапускается, сохранённые настройки вступают в силу';
+  } catch (error) {status.textContent = error.message;}
+};
+</script>
+</html>
